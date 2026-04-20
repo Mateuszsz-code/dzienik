@@ -1,0 +1,169 @@
+from functions import data
+from functions import users
+import os
+import time 
+
+def program_menu()->None:
+        print(
+    """"
+    ================================================
+    \n
+    e - exsit
+    w - add user
+    r - data inf
+    t - add or remove grade
+    y - find user by id
+    u - find users by name
+    i - delete user by id
+    o - update user name
+    m - update user surname
+    n - update user birth date
+    c - check if name is taken
+    a - show one user
+    l - count all users
+    k - count users with missing name
+    j - calculate average math grade for a user
+    h - calculate average polish grade for a user
+    g - calculate average english grade for a user
+    f - calculate overall average grade for a user
+    b - find best student in a subject
+    s - calculate average grade for a subject across all users
+    \n
+    ================================================
+    """)
+
+
+def main(): 
+    loaded_data:list[dict] = data.read_data()
+    while True:
+        program_menu()
+        inp = input("- ").lower().strip()
+        if inp == "e":
+            print("The program has finished running")
+            data.save_data(loaded_data)
+            break
+        elif inp == "w":
+            new_user = users.add_new_user(loaded_data)
+            loaded_data.append(new_user)
+            data.save_data(loaded_data)
+        elif inp == "r":
+            data.print_all_data(loaded_data)
+        elif inp == "t":
+            users.add_or_remove_grades(loaded_data)
+            data.save_data(loaded_data)
+        elif inp == "y":
+            id = int(input("Enter user id: "))
+            user = users.find_user_by_id(loaded_data, id)
+            if user:
+                data.print_all_data([user])
+            else:
+                print("User not found.")
+        elif inp == "u":
+            name = input("Enter name: ")
+            matching_users = users.find_users_by_name(loaded_data, name)
+            if matching_users:
+                data.print_all_data(matching_users)
+            else:
+                print("No users found with that name.")
+        elif inp == "i":
+            id = int(input("Enter user id to delete: "))
+            if users.delete_user_by_id(loaded_data, id):
+                data.save_data(loaded_data)
+                print("User deleted successfully.")
+            else:
+                print("User not found.")
+        elif inp == "o":
+            id = int(input("Enter user id to update: "))
+            new_name = input("Enter new name: ")
+            if users.update_user_name(loaded_data, id, new_name):
+                data.save_data(loaded_data)
+                print("User name updated successfully.")
+            else:
+                print("User not found.")  
+        elif inp == "m":
+            id = int(input("Enter user id to update: "))
+            new_surname = input("Enter new surname: ")
+            if users.update_user_surname(loaded_data, id, new_surname):
+                data.save_data(loaded_data)
+                print("User surname updated successfully.")
+            else:
+                print("User not found.")
+        elif inp == "n":
+            id = int(input("Enter user id to update: "))
+            new_birth_date = input("Enter new birth date: ")
+            if users.update_user_birth_date(loaded_data, id, new_birth_date):
+                data.save_data(loaded_data)
+                print("User birth date updated successfully.")
+            else:
+                print("User not found.")
+        elif inp == "c":
+            name = input("Enter name to check: ")
+            if users.is_name_taken(loaded_data, name):
+                print("Name is already taken.")
+            else:
+                print("Name is available.")
+        elif inp == "a":
+            id = int(input("Enter user id to show: "))
+            user = users.find_user_by_id(loaded_data, id)
+            if user:
+                users.show_one_user(user)
+            else:
+                print("User not found.")
+        elif inp == "l":
+            count = users.count_all_users(loaded_data)
+            print(f"Total number of users: {count}")
+        elif inp == "k":
+            count = users.count_users_with_missing_name(loaded_data)
+            print(f"Number of users with missing name: {count}")
+        elif inp == "j":
+            id = int(input("Enter user id to calculate average math grade: "))
+            average = users.calculate_average_math_grade(loaded_data, id)
+            if average is not None:
+                print(f"Average math grade for user {id}: {average:.2f}")
+            else:
+                print("User not found or no math grades available.")
+        elif inp == "h":
+            id = int(input("Enter user id to calculate average polish grade: "))
+            average = users.calculate_average_polish_grade(loaded_data, id)
+            if average is not None:
+                print(f"Average polish grade for user {id}: {average:.2f}")
+            else:
+                print("User not found or no polish grades available.")
+        elif inp == "g":
+            id = int(input("Enter user id to calculate average english grade: "))
+            average = users.calculate_average_english_grade(loaded_data, id)
+            if average is not None:
+                print(f"Average english grade for user {id}: {average:.2f}")
+            else:
+                print("User not found or no english grades available.")
+        elif inp == "f":
+            id = int(input("Enter user id to calculate overall average grade: "))
+            average = users.calculate_overall_average_grade(loaded_data, id)
+            if average is not None:
+                print(f"Overall average grade for user {id}: {average:.2f}")
+            else:
+                print("User not found or no grades available.")
+        elif inp == "b":
+            subject = input("Enter subject to find best student (math, polish, english): ").strip().lower()
+            best_student = users.find_best_student_in_subject(loaded_data, subject)
+            if best_student:
+                print(f"Best student in {subject}:")
+                users.show_one_user(best_student)
+            else:
+                print("No students found for that subject.")
+        elif inp == "s":
+            subject = input("Enter subject to calculate average grade (math, polish, english): ").strip().lower()
+            average = users.calculate_average_grade_for_subject(loaded_data, subject)
+            if average is not None:
+                print(f"Average grade for {subject} across all users: {average:.2f}")
+            else:
+                print("No grades found for that subject.")
+
+        else:
+            os.system("cls" if os.name == "nt" else "clear")
+            print("There is no such command")
+            time.sleep(2)
+ 
+
+if __name__ == '__main__':
+    main()
